@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E2145">
+  <meta name="description" content="Talky English Course leaderboard">
+  <title>Leaderboard | Talky English Course</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section class="screen board-screen" aria-labelledby="board-title">
+    <div class="card board-card">
+      <img src="icon.png" alt="Talky English Course" class="logo small">
+      <h1 id="board-title">Leaderboard</h1>
+      <p class="board-sub" id="board-sub">Top 20 members by total XP this semester.</p>
+
+      <div id="board-loading" class="board-note">Loading leaderboard...</div>
+      <p id="board-error" class="error" role="alert" aria-live="polite"></p>
+
+      <div id="board-table-wrap" class="hidden">
+        <table class="board-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Nickname</th>
+              <th scope="col">XP</th>
+              <th scope="col">Level</th>
+              <th scope="col">Badge</th>
+            </tr>
+          </thead>
+          <tbody id="board-rows"></tbody>
+        </table>
+        <p id="board-empty" class="board-note hidden">No XP recorded yet this semester.</p>
+      </div>
+
+      <p class="meta-note"><a class="text-link" href="index.html">Back to the placement test</a></p>
+    </div>
+  </section>
+
+  <script src="leaderboard.js"></script>
+</body>
+</html>

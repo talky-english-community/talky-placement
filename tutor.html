@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E2145">
+  <meta name="description" content="Talky English Course tutor leaderboard">
+  <title>Leaderboard | Talky English Course</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section class="screen board-screen" aria-labelledby="tutor-title">
+    <div class="card board-card wide">
+      <img src="icon.png" alt="Talky English Course" class="logo small">
+      <h1 id="tutor-title">Leaderboard</h1>
+      <p class="board-sub" id="tutor-sub">Tutor and admin view. All members, with total XP, level, badge and achievements.</p>
+
+      <!-- Google sign-in: only shown before a session starts -->
+      <div id="signin-box" class="signin-box">
+        <div id="google-button" class="google-button"></div>
+        <p id="signin-status" class="board-note">Sign in with your Talky tutor Google account.</p>
+      </div>
+
+      <div id="board-panel" class="hidden">
+        <div class="tutor-bar">
+          <div class="field filter-field">
+            <label for="class-filter">Class</label>
+            <select id="class-filter">
+              <option value="">All classes</option>
+            </select>
+          </div>
+          <button id="signout-button" type="button" class="button secondary small-button">Sign out</button>
+        </div>
+        <p id="signed-in" class="board-note"></p>
+
+        <div id="board-loading" class="board-note hidden">Loading leaderboard...</div>
+        <p id="board-error" class="error" role="alert" aria-live="polite"></p>
+
+        <div id="member-list" class="member-list"></div>
+        <p id="board-empty" class="board-note hidden">No members found for this filter.</p>
+      </div>
+
+      <p class="meta-note"><a class="text-link" href="leaderboard.html">Public leaderboard</a> &middot; <a class="text-link" href="index.html">Placement test</a></p>
+    </div>
+  </section>
+
+  <script src="tutor.js"></script>
+</body>
+</html>
