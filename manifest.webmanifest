@@ -1,0 +1,18 @@
+{
+  "name": "Talky Placement Test",
+  "short_name": "Talky Test",
+  "description": "Talky English Course placement test",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0E2145",
+  "theme_color": "#0E2145",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

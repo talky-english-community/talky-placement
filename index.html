@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E2145">
+  <meta name="description" content="Talky English Course placement test">
+  <title>Talky Placement Test</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Launch / loading screen: official splash image, unchanged -->
+  <section id="screen-splash" class="screen splash" aria-label="Loading">
+    <img src="splash.png" alt="Talky English Community" class="splash-image">
+  </section>
+
+  <!-- Screen 1: start / identity -->
+  <section id="screen-start" class="screen hidden" aria-labelledby="start-title">
+    <div class="card">
+      <img src="icon.png" alt="Talky English Course" class="logo">
+      <h1 id="start-title">Talky Placement Test</h1>
+      <p class="intro" id="intro-text"></p>
+      <form id="start-form" novalidate>
+        <div class="field">
+          <label for="full-name">Full name</label>
+          <input id="full-name" name="fullName" type="text" autocomplete="name" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="member-id">Member ID</label>
+          <input id="member-id" name="memberId" type="text" inputmode="text" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" placeholder="TEC-0000 or TECH-0000" required>
+          <p class="hint">Format: TEC-0000 or TECH-0000</p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
+                 autocapitalize="none" spellcheck="false" placeholder="you@example.com" required>
+          <p class="hint">Use the same email you used when you registered.</p>
+        </div>
+        <p id="start-error" class="error" role="alert" aria-live="polite"></p>
+        <button id="start-button" type="submit" class="button primary">Start</button>
+      </form>
+      <p class="meta-note">40 questions &middot; 45 minutes &middot; One attempt only</p>
+    </div>
+  </section>
+
+  <!-- Screen 2: test -->
+  <section id="screen-test" class="screen hidden" aria-labelledby="question-text">
+    <header class="test-header">
+      <div class="test-progress-text" id="progress-text">Question 1 of 40</div>
+      <div class="timer" id="timer" aria-label="Time left">45:00</div>
+    </header>
+    <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <main class="test-body">
+      <article id="passage-box" class="passage hidden" aria-labelledby="passage-title">
+        <h2 id="passage-title"></h2>
+        <p id="passage-text"></p>
+      </article>
+      <h2 id="question-text" class="question"></h2>
+      <div id="options" class="options" role="radiogroup" aria-labelledby="question-text"></div>
+    </main>
+
+    <footer class="test-footer">
+      <button id="back-button" type="button" class="button secondary">Back</button>
+      <button id="next-button" type="button" class="button primary">Next</button>
+      <button id="submit-button" type="button" class="button submit">Submit test</button>
+    </footer>
+
+    <p id="test-status" class="error" role="alert" aria-live="polite"></p>
+  </section>
+
+  <!-- Screen 3: result -->
+  <section id="screen-result" class="screen hidden" aria-labelledby="result-title">
+    <div class="card result-card">
+      <img src="icon.png" alt="Talky English Course" class="logo small">
+      <h1 id="result-title">Your Placement Result</h1>
+      <div class="score-ring" aria-hidden="true">
+        <span id="result-score">0</span><span class="score-unit">%</span>
+      </div>
+      <p class="score-caption">Score</p>
+      <dl class="result-list">
+        <div><dt>Recommended class</dt><dd id="result-band">-</dd></div>
+        <div><dt>XP earned</dt><dd id="result-xp">-</dd></div>
+        <div><dt>Level reached</dt><dd id="result-level">-</dd></div>
+        <div><dt>Badge</dt><dd id="result-badge">-</dd></div>
+      </dl>
+      <p class="recorded" id="result-recorded">Your placement has been recorded.</p>
+      <p class="meta-note">Our team will contact you about your class schedule.</p>
+    </div>
+  </section>
+
+  <!-- Submit confirmation -->
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box">
+      <h2 id="confirm-title">Submit your test?</h2>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel" type="button" class="button secondary">Cancel</button>
+        <button id="confirm-ok" type="button" class="button primary">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
