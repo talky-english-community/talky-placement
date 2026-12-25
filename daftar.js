@@ -5,10 +5,18 @@
   var GATEWAY_URL = 'https://script.google.com/macros/s/AKfycbynxpfJNasx-CUr8Ty71KUG8oOIj5jMXd6R48DqE1uvAc5HvI7lZk6PlktMhdcgrHGV9w/exec';
   var EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
 
+  var PLAN_FULL = 'FULL';
+  var PLAN_DP = 'DP';
+  var METHOD_CASH = 'CASH';
+  var METHOD_INSTALLMENT = 'INSTALLMENT';
+  var METHOD_TRANSFER = 'TRANSFER';
+
   var state = {
     form: null,
     programId: '',
     relationship: 'Ibu',
+    plan: PLAN_FULL,
+    method: METHOD_INSTALLMENT,
     receiptLink: '',
     receiptName: '',
     uploading: false,
@@ -63,6 +71,11 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  // 1500000 -> "Rp 1.500.000" (Indonesian style, same as the gateway labels).
+  function formatIdr(n) {
+    return 'Rp ' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
   function showScreen(name) {
     $('screen-splash').classList.toggle('hidden', name !== 'splash');
     $('screen-form').classList.toggle('hidden', name !== 'form');
@@ -105,6 +118,41 @@
     });
   }
 
+  function syncSelected(wrap, value) {
+    Array.prototype.forEach.call(wrap.querySelectorAll('.choice-card'), function (card) {
+      card.classList.toggle('selected', card.querySelector('input').value === value);
+    });
+  }
+
+  function planLabel(plan) {
+    return plan === PLAN_DP ? 'DP (2 payments)' : 'Full Payment';
+  }
+
+  function methodLabel(method) {
+    if (method === METHOD_CASH) return 'Cash';
+    if (method === METHOD_TRANSFER) return 'Transfer';
+    return 'Installment';
+  }
+
+  /* ------------------------------ Program list ------------------------------ */
+
+  function programCardHtml(program) {
+    var html = '<strong class="choice-title">' + escapeHtml(program.name) + '</strong>';
+    if (program.description) {
+      html += '<span class="choice-summary">' + escapeHtml(program.description) + '</span>';
+    }
+    if (program.durationLabel) {
+      html += '<span class="choice-meta">' + escapeHtml(program.durationLabel) + '</span>';
+    }
+    html += '<span class="choice-price">' + escapeHtml(program.priceLabel) + (program.holiday ? '' : ' / semester') + '</span>';
+    if (program.holiday) {
+      html += '<span class="choice-note">Full payment only. Installment is not available.</span>';
+    } else if (program.guarantee && state.form.guaranteeText) {
+      html += '<span class="choice-guarantee">' + escapeHtml(state.form.guaranteeText) + '</span>';
+    }
+    return html;
+  }
+
   function renderPrograms() {
     var wrap = $('program-list');
     wrap.innerHTML = '';
@@ -114,15 +162,7 @@
       return;
     }
     programs.forEach(function (program) {
-      var html = '<strong class="choice-title">' + escapeHtml(program.name) + '</strong>';
-      if (program.holiday) {
-        html += '<span class="choice-summary">' + escapeHtml(program.feeNote) + '</span>' +
-          '<span class="choice-dp">' + escapeHtml(program.dpNote || '') + '</span>';
-      } else {
-        html += '<span class="choice-price">' + escapeHtml(program.priceLabel) + '</span>' +
-          '<span class="choice-dp">DP ' + escapeHtml(program.dpLabel) + ' (' + state.form.dpPercent + '%)</span>';
-      }
-      var card = makeChoiceCard('program', program.programId, false, html);
+      var card = makeChoiceCard('program', program.programId, false, programCardHtml(program));
       card.querySelector('input').addEventListener('change', function (event) {
         selectProgram(program.programId);
         markSelected(wrap, event.target);
@@ -134,15 +174,117 @@
   function selectProgram(programId) {
     var program = findProgram(programId);
     if (!program) return;
-    state.programId = programId;
-    if (program.holiday) {
-      $('dp-summary').innerHTML = '<strong>' + escapeHtml(program.name) + '</strong> &middot; ' +
-        escapeHtml(program.feeNote) + '. ' + escapeHtml(program.dpNote || '');
-    } else {
-      $('dp-summary').innerHTML = '<strong>' + escapeHtml(program.name) + '</strong> &middot; ' +
-        escapeHtml(program.priceLabel) + ' &middot; DP ' + state.form.dpPercent + '% = <strong>' + escapeHtml(program.dpLabel) + '</strong>';
+    if (state.programId !== programId) {
+      if (program.holiday) {
+        state.plan = PLAN_FULL;
+        state.method = METHOD_TRANSFER;
+      } else if (state.method === METHOD_TRANSFER) {
+        state.method = METHOD_INSTALLMENT;
+      }
     }
+    state.programId = programId;
+    renderPayment();
   }
+
+  /* -------------------------------- Payment -------------------------------- */
+
+  function renderPayment() {
+    var section = $('payment-section');
+    var program = findProgram(state.programId);
+    if (!program) {
+      section.classList.add('hidden');
+      return;
+    }
+    section.classList.remove('hidden');
+    $('payment-program').innerHTML = '<strong>' + escapeHtml(program.name) + '</strong> &middot; ' +
+      escapeHtml(program.priceLabel) + (program.holiday ? '' : ' / semester');
+
+    var plans = [{
+      value: PLAN_FULL,
+      title: 'Full Payment',
+      note: program.holiday ? 'Pay ' + program.priceLabel + ' in one payment.' : 'Pay the full program fee once.'
+    }];
+    if (!program.holiday) {
+      plans.push({
+        value: PLAN_DP,
+        title: 'DP (2 payments)',
+        note: 'Pay ' + program.dpLabel + ' (' + state.form.dpPercent + '%) now by bank transfer, and the remaining ' +
+          formatIdr(program.price - program.dp) + ' in the second payment.'
+      });
+    }
+    var planWrap = $('plan-list');
+    planWrap.innerHTML = '';
+    plans.forEach(function (item) {
+      var html = '<strong class="choice-title">' + escapeHtml(item.title) + '</strong>' +
+        '<span class="choice-summary">' + escapeHtml(item.note) + '</span>';
+      var card = makeChoiceCard('plan', item.value, state.plan === item.value, html);
+      card.querySelector('input').addEventListener('change', function (event) {
+        state.plan = event.target.value;
+        updatePayment();
+      });
+      planWrap.appendChild(card);
+    });
+
+    var methods;
+    if (program.holiday) {
+      methods = [
+        { value: METHOD_CASH, title: 'Cash', note: 'Pay ' + program.priceLabel + ' in cash at the Talky office. No payment proof needed.' },
+        { value: METHOD_TRANSFER, title: 'Transfer', note: 'Bank transfer to BSI. Upload the transfer proof.' }
+      ];
+    } else {
+      methods = [
+        { value: METHOD_CASH, title: 'Cash', note: 'Pay in cash at the Talky office. No payment proof needed.' },
+        { value: METHOD_INSTALLMENT, title: 'Installment', note: 'Bank transfer to BSI. Required for DP.' }
+      ];
+    }
+    var methodWrap = $('method-list');
+    methodWrap.innerHTML = '';
+    methods.forEach(function (item) {
+      var html = '<strong class="choice-title">' + escapeHtml(item.title) + '</strong>' +
+        '<span class="choice-summary">' + escapeHtml(item.note) + '</span>';
+      var card = makeChoiceCard('method', item.value, state.method === item.value, html);
+      card.querySelector('input').addEventListener('change', function (event) {
+        state.method = event.target.value;
+        updatePayment();
+      });
+      methodWrap.appendChild(card);
+    });
+
+    updatePayment();
+  }
+
+  function updatePayment() {
+    var program = findProgram(state.programId);
+    if (!program) return;
+    syncSelected($('plan-list'), state.plan);
+    syncSelected($('method-list'), state.method);
+
+    var isCash = state.method === METHOD_CASH;
+    var blocked = !program.holiday && state.plan === PLAN_DP && isCash;
+    var payNow = program.holiday ? program.price : (state.plan === PLAN_DP ? program.dp : program.price);
+    var remaining = program.price - payNow;
+    var summaryLabel = state.plan === PLAN_DP ? 'DP ' + state.form.dpPercent + '%' : 'Full Payment';
+    $('pay-summary').innerHTML = 'Pay now: <strong>' + escapeHtml(formatIdr(payNow)) + '</strong> (' +
+      escapeHtml(summaryLabel) + '), remaining ' + escapeHtml(formatIdr(remaining));
+
+    var message = '';
+    if (blocked) {
+      message = 'DP is only available by bank transfer (Installment). Choose Installment, or change the payment option to Full Payment to pay in cash.';
+    } else if (program.holiday) {
+      message = 'Holiday Day Camp: full payment ' + program.priceLabel + ' only. DP and Installment are not available.';
+    }
+    var messageBox = $('payment-message');
+    messageBox.textContent = message;
+    messageBox.classList.toggle('hidden', !message);
+    messageBox.classList.toggle('warn-box', blocked);
+
+    var needsTransfer = !blocked && !isCash;
+    $('bank-box').classList.toggle('hidden', !needsTransfer);
+    $('receipt-field').classList.toggle('hidden', !needsTransfer);
+    $('bank-title').textContent = state.plan === PLAN_DP ? 'Transfer DP to' : 'Transfer to';
+  }
+
+  /* -------------------------------- Upload --------------------------------- */
 
   function updateAgeHint() {
     var value = $('child-dob').value;
@@ -216,6 +358,13 @@
     reader.readAsDataURL(file);
   }
 
+  /* ------------------------------- Validation ------------------------------ */
+
+  function computePayNow(program) {
+    if (program.holiday) return program.price;
+    return state.plan === PLAN_DP ? program.dp : program.price;
+  }
+
   function validateClient() {
     var childName = $('child-name').value.trim();
     var childDob = $('child-dob').value;
@@ -228,9 +377,17 @@
     if (whatsapp.replace(/[^0-9]/g, '').length < 9) return 'Enter a valid WhatsApp number.';
     if (!EMAIL_RE.test(email)) return 'Enter a valid email address.';
     if (!state.programId) return 'Choose a program.';
+    var program = findProgram(state.programId);
+    if (!program) return 'Choose a program.';
+    if (!program.holiday && state.plan === PLAN_DP && state.method === METHOD_CASH) {
+      return 'DP is only available by bank transfer (Installment).';
+    }
+    if (program.holiday && (state.plan !== PLAN_FULL || state.method === METHOD_INSTALLMENT)) {
+      return 'Holiday Day Camp is full payment only (Cash or Transfer).';
+    }
     if (state.uploading) return 'Wait until the upload finishes.';
-    if (!state.receiptLink) return 'Upload the DP payment proof.';
-    if (!$('agreement').checked) return 'Please confirm the statement before you send the form.';
+    if (state.method !== METHOD_CASH && !state.receiptLink) return 'Upload the payment proof.';
+    if (!$('agreement').checked) return 'Please read and agree to the Terms and Conditions.';
     return '';
   }
 
@@ -254,7 +411,10 @@
       parentWhatsapp: $('parent-whatsapp').value.trim(),
       email: $('email').value.trim().toLowerCase(),
       programId: program.programId,
-      receiptLink: state.receiptLink,
+      plan: state.plan,
+      method: state.method,
+      paymentAmount: computePayNow(program),
+      receiptLink: state.method === METHOD_CASH ? '' : state.receiptLink,
       agreement: true
     }).then(function (data) {
       state.submitting = false;
@@ -274,10 +434,11 @@
     $('done-member').textContent = (data.member && data.member.memberId) || '-';
     $('done-enrollment').textContent = (data.enrollment && data.enrollment.enrollmentId) || '-';
     $('done-program').textContent = (data.enrollment && data.enrollment.program) || program.name;
-    var amount = (data.payment && data.payment.amountLabel) || (data.payment && data.payment.amount) || '-';
-    $('done-dp').textContent = amount;
+    $('done-method').textContent = planLabel(state.plan) + ' · ' + methodLabel(state.method);
+    $('done-paynow').textContent = (data.payment && data.payment.amountLabel) || data.payNow || '-';
+    $('done-remaining').textContent = data.remaining || '-';
     $('done-payment').textContent = (data.payment && data.payment.verificationStatus) || 'PENDING_VERIFICATION';
-    $('done-message').textContent = data.next || 'Our team will check your DP payment proof and contact you on WhatsApp.';
+    $('done-message').textContent = data.next || 'Our team will check your payment and contact you on WhatsApp.';
     showScreen('done');
   }
 

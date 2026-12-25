@@ -22,7 +22,7 @@
     <div class="card form-card">
       <img src="icon.png" alt="Talky English Course" class="logo">
       <h1 id="form-title">Register for Talky English Course</h1>
-      <p class="intro">Fill in the form, choose a program, upload your DP payment proof, and send it. Our team will check the payment and contact you on WhatsApp.</p>
+      <p class="intro">Fill in the form, choose a program and a payment option, and send it. Our team will check your payment and contact you on WhatsApp.</p>
 
       <form id="enroll-form" novalidate>
         <h2 class="form-section-title">Student and parent</h2>
@@ -68,21 +68,39 @@
         </div>
         <p class="hint">Levels: Talky Start, Talky Speak, Talky Boost. The placement test decides the right level. Our team assigns the class and schedule after registration.</p>
 
-        <h2 class="form-section-title">DP payment proof</h2>
-        <div id="dp-summary" class="info-box">Choose a program to see the fee and DP amount.</div>
-        <div class="info-box bank-box" id="bank-box">
-          <strong>Transfer DP to</strong>
-          <span id="bank-label">Loading bank account...</span>
-        </div>
-        <div class="field">
-          <label for="receipt-file">Upload transfer proof (JPG, PNG, WEBP or PDF, max 3 MB)</label>
-          <input id="receipt-file" name="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
-          <p class="hint" id="upload-status" role="status" aria-live="polite"></p>
+        <!-- Payment: shown after a program is chosen -->
+        <div id="payment-section" class="hidden">
+          <h2 class="form-section-title">Payment</h2>
+          <div id="payment-program" class="info-box"></div>
+
+          <div class="field">
+            <label id="plan-label">Payment option</label>
+            <div id="plan-list" class="choice-grid" role="radiogroup" aria-labelledby="plan-label"></div>
+          </div>
+
+          <div class="field">
+            <label id="method-label">Payment method</label>
+            <div id="method-list" class="choice-grid" role="radiogroup" aria-labelledby="method-label"></div>
+          </div>
+
+          <div id="payment-message" class="info-box hidden" role="status" aria-live="polite"></div>
+          <div id="pay-summary" class="info-box pay-summary" role="status" aria-live="polite"></div>
+
+          <div class="info-box bank-box" id="bank-box">
+            <strong id="bank-title">Transfer to</strong>
+            <span id="bank-label">Loading bank account...</span>
+          </div>
+
+          <div class="field" id="receipt-field">
+            <label for="receipt-file">Upload transfer proof (JPG, PNG, WEBP or PDF, max 3 MB)</label>
+            <input id="receipt-file" name="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+            <p class="hint" id="upload-status" role="status" aria-live="polite"></p>
+          </div>
         </div>
 
         <label class="check-row" for="agreement">
           <input id="agreement" name="agreement" type="checkbox" required>
-          <span>I confirm the data is correct and I agree to be contacted by Talky English Course about this registration.</span>
+          <span>Saya sudah membaca dan setuju dengan <a class="text-link" href="terms.html" target="_blank" rel="noopener">Syarat dan Ketentuan</a>.</span>
         </label>
 
         <p id="form-error" class="error" role="alert" aria-live="polite"></p>
@@ -93,6 +111,7 @@
         <p class="contact-title">Talky English Course</p>
         <p id="contact-address">Jl. Seberut No. 1, Simpang Empat, Pekanbaru Kota, Riau 28116</p>
         <p><a class="text-link" id="contact-wa" href="https://wa.me/6285800598765">WhatsApp 0858-0059-8765</a> &middot; <a class="text-link" id="contact-ig" href="https://instagram.com/talkyspeakpro">@talkyspeakpro</a></p>
+        <p><a class="text-link" href="terms.html">Syarat dan Ketentuan</a></p>
       </div>
 
       <p class="meta-note"><a class="text-link" href="index.html">Already registered? Take the placement test</a></p>
@@ -104,13 +123,15 @@
     <div class="card form-card">
       <img src="icon.png" alt="Talky English Course" class="logo small">
       <h1 id="done-title">Registration received</h1>
-      <p class="recorded" id="done-message">Our team will check your DP payment proof and contact you on WhatsApp.</p>
+      <p class="recorded" id="done-message">Our team will check your payment and contact you on WhatsApp.</p>
       <dl class="result-list">
         <div><dt>Student</dt><dd id="done-name">-</dd></div>
         <div><dt>Member ID</dt><dd id="done-member">-</dd></div>
         <div><dt>Enrollment ID</dt><dd id="done-enrollment">-</dd></div>
         <div><dt>Program</dt><dd id="done-program">-</dd></div>
-        <div><dt>DP amount</dt><dd id="done-dp">-</dd></div>
+        <div><dt>Payment</dt><dd id="done-method">-</dd></div>
+        <div><dt>Pay now</dt><dd id="done-paynow">-</dd></div>
+        <div><dt>Remaining</dt><dd id="done-remaining">-</dd></div>
         <div><dt>Payment status</dt><dd id="done-payment">-</dd></div>
       </dl>
       <p class="meta-note"><a class="text-link" href="index.html">Take the placement test</a></p>
