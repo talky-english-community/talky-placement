@@ -110,18 +110,26 @@ label {
 }
 
 input[type="text"],
-input[type="email"] {
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="file"],
+textarea {
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
   font-size: 1rem;
+  font-family: inherit;
   color: var(--ink);
   background: var(--white);
 }
 
-input:focus { outline: none; border-color: var(--navy-soft); box-shadow: 0 0 0 3px rgba(27, 58, 107, 0.15); }
+textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
+input[type="file"] { padding: 9px 10px; font-size: 0.92rem; }
+
+input:focus, textarea:focus { outline: none; border-color: var(--navy-soft); box-shadow: 0 0 0 3px rgba(27, 58, 107, 0.15); }
 
 .hint { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); }
 
@@ -411,9 +419,88 @@ select:focus { outline: none; border-color: var(--navy-soft); box-shadow: 0 0 0 
   .board-table .rank-cell { width: 26px; }
 }
 
+/* Registration page (daftar.html) */
+.form-card { max-width: 560px; }
+.form-section-title {
+  margin: 22px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 1.02rem;
+  color: var(--navy);
+}
+.form-section-title:first-of-type { margin-top: 6px; padding-top: 0; border-top: 0; }
+
+.choice-grid { display: grid; gap: 10px; margin-bottom: 6px; }
+.choice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.choice-card.selected { border-color: var(--orange); background: #fff6e9; }
+.choice-card.disabled { opacity: 0.55; cursor: not-allowed; }
+.choice-input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--navy); }
+.choice-body { display: grid; gap: 2px; min-width: 0; }
+.choice-title { font-size: 0.98rem; color: var(--ink); overflow-wrap: anywhere; }
+.choice-meta { font-size: 0.8rem; color: var(--muted); }
+.choice-summary { font-size: 0.82rem; color: var(--muted); line-height: 1.35; }
+.choice-price { font-size: 0.95rem; font-weight: 700; color: var(--navy); }
+.choice-dp { font-size: 0.82rem; color: var(--navy-soft); font-weight: 600; }
+
+.info-box {
+  background: #eef3fa;
+  border-left: 4px solid var(--orange);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin: 4px 0 12px;
+}
+.check-row input { margin-top: 2px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--navy); }
+
+#upload-status { min-height: 1.1em; }
+#upload-status.upload-ok { color: #156c3c; font-weight: 600; }
+#upload-status.upload-error { color: #b42318; font-weight: 600; }
+
+.choice-grid-small { grid-template-columns: repeat(3, 1fr); }
+.choice-grid-small .choice-card { padding: 10px 8px; gap: 8px; }
+.choice-grid-small .choice-title { font-size: 0.92rem; }
+
+.bank-box { display: grid; gap: 2px; border-left-color: var(--navy-soft); }
+.bank-box strong { color: var(--navy); }
+
+.contact-box {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.contact-box p { margin: 0 0 4px; }
+.contact-title { font-weight: 700; color: var(--navy); font-size: 0.92rem; }
+
 @media (min-width: 480px) {
   .card { padding: 28px 24px; }
   h1 { font-size: 1.7rem; }
   .board-table { font-size: 1rem; }
   .member-list { grid-template-columns: 1fr 1fr; }
+  .choice-grid { grid-template-columns: 1fr 1fr; }
+  .choice-grid-small { grid-template-columns: repeat(3, 1fr); }
 }
