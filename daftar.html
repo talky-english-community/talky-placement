@@ -25,11 +25,21 @@
       <p class="intro">Fill in the form, choose a program and a payment option, and send it. Our team will check your payment and contact you on WhatsApp.</p>
 
       <form id="enroll-form" novalidate>
-        <h2 class="form-section-title">Student and parent</h2>
+        <h2 class="form-section-title">Student details</h2>
 
         <div class="field">
           <label for="child-name">Student full name</label>
           <input id="child-name" name="childName" type="text" autocomplete="name" maxlength="80" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" maxlength="120" required>
+        </div>
+
+        <div class="field">
+          <label for="place-of-birth">Place of birth</label>
+          <input id="place-of-birth" name="placeOfBirth" type="text" maxlength="80" placeholder="Pekanbaru" required>
         </div>
 
         <div class="field">
@@ -39,27 +49,23 @@
         </div>
 
         <div class="field">
-          <label for="parent-name">Parent or guardian full name</label>
-          <input id="parent-name" name="parentName" type="text" autocomplete="name" maxlength="80" required>
+          <label for="child-whatsapp">Student WhatsApp</label>
+          <input id="child-whatsapp" name="childWhatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0812-3456-7890" required>
         </div>
 
         <div class="field">
-          <label id="relationship-label">Relationship</label>
-          <div id="relationship-list" class="choice-grid choice-grid-small" role="radiogroup" aria-labelledby="relationship-label">
-            <label class="choice-card selected"><input class="choice-input" type="radio" name="relationship" value="Ibu" checked><span class="choice-body"><strong class="choice-title">Ibu</strong></span></label>
-            <label class="choice-card"><input class="choice-input" type="radio" name="relationship" value="Ayah"><span class="choice-body"><strong class="choice-title">Ayah</strong></span></label>
-            <label class="choice-card"><input class="choice-input" type="radio" name="relationship" value="Wali"><span class="choice-body"><strong class="choice-title">Wali</strong></span></label>
-          </div>
+          <label for="child-address">Full address</label>
+          <textarea id="child-address" name="address" maxlength="300" rows="3" autocomplete="street-address" required></textarea>
         </div>
 
         <div class="field">
-          <label for="parent-whatsapp">Parent or guardian WhatsApp</label>
-          <input id="parent-whatsapp" name="parentWhatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0858-0059-8765" required>
+          <label for="institution">School or institution</label>
+          <input id="institution" name="institution" type="text" maxlength="120" placeholder="School, campus or company" required>
         </div>
 
         <div class="field">
-          <label for="email">Email</label>
-          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" maxlength="120" required>
+          <label for="class-profession">Class, major or profession</label>
+          <input id="class-profession" name="classProfession" type="text" maxlength="80" placeholder="Grade 5, SMA IPA, student, employee" required>
         </div>
 
         <h2 class="form-section-title">Choose a program</h2>
@@ -67,6 +73,48 @@
           <p class="board-note">Loading programs...</p>
         </div>
         <p class="hint">Levels: Talky Start, Talky Speak, Talky Boost. The placement test decides the right level. Our team assigns the class and schedule after registration.</p>
+
+        <div class="field hidden" id="holiday-period-field">
+          <label id="holiday-period-label">Talky Holiday period</label>
+          <div id="holiday-period-list" class="choice-grid" role="radiogroup" aria-labelledby="holiday-period-label"></div>
+        </div>
+
+        <div class="field">
+          <label id="under18-label">Is the participant under 18 years old?</label>
+          <div id="under18-list" class="choice-grid choice-grid-small" role="radiogroup" aria-labelledby="under18-label">
+            <label class="choice-card"><input class="choice-input" type="radio" name="under18" value="Ya"><span class="choice-body"><strong class="choice-title">Yes</strong></span></label>
+            <label class="choice-card"><input class="choice-input" type="radio" name="under18" value="Tidak"><span class="choice-body"><strong class="choice-title">No</strong></span></label>
+          </div>
+        </div>
+
+        <!-- Guardian block: shown only when the student is under 18 -->
+        <div id="guardian-section" class="hidden">
+          <h2 class="form-section-title">Parent or guardian</h2>
+
+          <div class="field">
+            <label for="parent-name">Parent or guardian full name</label>
+            <input id="parent-name" name="parentName" type="text" autocomplete="name" maxlength="80" required>
+          </div>
+
+          <div class="field">
+            <label id="relationship-label">Relationship</label>
+            <div id="relationship-list" class="choice-grid choice-grid-small" role="radiogroup" aria-labelledby="relationship-label">
+              <label class="choice-card selected"><input class="choice-input" type="radio" name="relationship" value="Ibu" checked><span class="choice-body"><strong class="choice-title">Ibu</strong></span></label>
+              <label class="choice-card"><input class="choice-input" type="radio" name="relationship" value="Ayah"><span class="choice-body"><strong class="choice-title">Ayah</strong></span></label>
+              <label class="choice-card"><input class="choice-input" type="radio" name="relationship" value="Wali"><span class="choice-body"><strong class="choice-title">Wali</strong></span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="guardian-address">Parent or guardian full address</label>
+            <textarea id="guardian-address" name="guardianAddress" maxlength="300" rows="3" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="parent-whatsapp">Parent or guardian WhatsApp</label>
+            <input id="parent-whatsapp" name="parentWhatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0858-0059-8765" required>
+          </div>
+        </div>
 
         <!-- Payment: shown after a program is chosen -->
         <div id="payment-section" class="hidden">
@@ -96,6 +144,18 @@
             <input id="receipt-file" name="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
             <p class="hint" id="upload-status" role="status" aria-live="polite"></p>
           </div>
+        </div>
+
+        <h2 class="form-section-title">How did you hear about Talky?</h2>
+
+        <div class="field">
+          <label for="referral-source">How did you hear about Talky?</label>
+          <input id="referral-source" name="referralSource" type="text" maxlength="80" placeholder="Instagram, TikTok, friend, school" required>
+        </div>
+
+        <div class="field">
+          <label for="referrer-name">Name of the person who recommended Talky (optional)</label>
+          <input id="referrer-name" name="referrerName" type="text" maxlength="80">
         </div>
 
         <label class="check-row" for="agreement">

@@ -14,6 +14,8 @@
   var state = {
     form: null,
     programId: '',
+    holidayPeriod: '',
+    under18: '',
     relationship: 'Ibu',
     plan: PLAN_FULL,
     method: METHOD_INSTALLMENT,
@@ -175,6 +177,7 @@
     var program = findProgram(programId);
     if (!program) return;
     if (state.programId !== programId) {
+      state.holidayPeriod = '';
       if (program.holiday) {
         state.plan = PLAN_FULL;
         state.method = METHOD_TRANSFER;
@@ -184,6 +187,40 @@
     }
     state.programId = programId;
     renderPayment();
+  }
+
+  /* ------------------------- Holiday period / guardian --------------------- */
+
+  function renderHolidayPeriod() {
+    var field = $('holiday-period-field');
+    var program = findProgram(state.programId);
+    if (!program || !program.holiday) {
+      state.holidayPeriod = '';
+      field.classList.add('hidden');
+      return;
+    }
+    field.classList.remove('hidden');
+    var wrap = $('holiday-period-list');
+    wrap.innerHTML = '';
+    var periods = program.holidayPeriods || [];
+    if (!periods.length) {
+      wrap.innerHTML = '<p class="board-note">No Talky Holiday period is open. Contact us on WhatsApp.</p>';
+      return;
+    }
+    periods.forEach(function (period) {
+      var card = makeChoiceCard('holidayPeriod', period, state.holidayPeriod === period,
+        '<strong class="choice-title">' + escapeHtml(period) + '</strong>');
+      card.querySelector('input').addEventListener('change', function (event) {
+        state.holidayPeriod = event.target.value;
+        markSelected(wrap, event.target);
+        showError('');
+      });
+      wrap.appendChild(card);
+    });
+  }
+
+  function updateGuardianSection() {
+    $('guardian-section').classList.toggle('hidden', state.under18 !== 'Ya');
   }
 
   /* -------------------------------- Payment -------------------------------- */
@@ -196,6 +233,7 @@
       return;
     }
     section.classList.remove('hidden');
+    renderHolidayPeriod();
     $('payment-program').innerHTML = '<strong>' + escapeHtml(program.name) + '</strong> &middot; ' +
       escapeHtml(program.priceLabel) + (program.holiday ? '' : ' / semester');
 
@@ -372,13 +410,23 @@
     var whatsapp = $('parent-whatsapp').value.trim();
     var email = $('email').value.trim().toLowerCase();
     if (childName.length < 2) return 'Enter the student full name.';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(childDob)) return 'Enter the date of birth.';
-    if (parentName.length < 2) return 'Enter the parent or guardian full name.';
-    if (whatsapp.replace(/[^0-9]/g, '').length < 9) return 'Enter a valid WhatsApp number.';
     if (!EMAIL_RE.test(email)) return 'Enter a valid email address.';
+    if ($('place-of-birth').value.trim().length < 2) return 'Enter the place of birth.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(childDob)) return 'Enter the date of birth.';
+    if ($('child-whatsapp').value.replace(/[^0-9]/g, '').length < 9) return 'Enter a valid student WhatsApp number.';
+    if ($('child-address').value.trim().length < 5) return 'Enter the full address.';
+    if ($('institution').value.trim().length < 2) return 'Enter the school or institution.';
+    if ($('class-profession').value.trim().length < 2) return 'Enter the class, major or profession.';
     if (!state.programId) return 'Choose a program.';
     var program = findProgram(state.programId);
     if (!program) return 'Choose a program.';
+    if (program.holiday && !state.holidayPeriod) return 'Choose the Talky Holiday period.';
+    if (!state.under18) return 'Answer whether the participant is under 18.';
+    if (state.under18 === 'Ya') {
+      if (parentName.length < 2) return 'Enter the parent or guardian full name.';
+      if ($('guardian-address').value.trim().length < 5) return 'Enter the parent or guardian full address.';
+      if (whatsapp.replace(/[^0-9]/g, '').length < 9) return 'Enter a valid parent or guardian WhatsApp number.';
+    }
     if (!program.holiday && state.plan === PLAN_DP && state.method === METHOD_CASH) {
       return 'DP is only available by bank transfer (Installment).';
     }
@@ -387,6 +435,7 @@
     }
     if (state.uploading) return 'Wait until the upload finishes.';
     if (state.method !== METHOD_CASH && !state.receiptLink) return 'Upload the payment proof.';
+    if ($('referral-source').value.trim().length < 2) return 'Tell us how you heard about Talky.';
     if (!$('agreement').checked) return 'Please read and agree to the Terms and Conditions.';
     return '';
   }
@@ -402,14 +451,25 @@
     button.disabled = true;
     button.textContent = 'Sending...';
 
+    var under18Guardian = state.under18 === 'Ya';
     api('enrollment.submit', {
       requestKey: state.requestKey,
       childName: $('child-name').value.trim(),
       childDob: $('child-dob').value,
-      parentName: $('parent-name').value.trim(),
-      relationship: state.relationship,
-      parentWhatsapp: $('parent-whatsapp').value.trim(),
+      placeOfBirth: $('place-of-birth').value.trim(),
+      childWhatsapp: $('child-whatsapp').value.trim(),
+      address: $('child-address').value.trim(),
+      institution: $('institution').value.trim(),
+      classProfession: $('class-profession').value.trim(),
       email: $('email').value.trim().toLowerCase(),
+      under18: state.under18,
+      parentName: under18Guardian ? $('parent-name').value.trim() : '',
+      relationship: under18Guardian ? state.relationship : '',
+      guardianAddress: under18Guardian ? $('guardian-address').value.trim() : '',
+      parentWhatsapp: under18Guardian ? $('parent-whatsapp').value.trim() : '',
+      referralSource: $('referral-source').value.trim(),
+      referrerName: $('referrer-name').value.trim(),
+      holidayPeriod: program.holiday ? state.holidayPeriod : '',
       programId: program.programId,
       plan: state.plan,
       method: state.method,
@@ -452,6 +512,14 @@
       input.addEventListener('change', function (event) {
         state.relationship = event.target.value;
         markSelected($('relationship-list'), event.target);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#under18-list input'), function (input) {
+      input.addEventListener('change', function (event) {
+        state.under18 = event.target.value;
+        markSelected($('under18-list'), event.target);
+        updateGuardianSection();
+        showError('');
       });
     });
     $('enroll-form').addEventListener('submit', function (event) {
