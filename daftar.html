@@ -93,7 +93,7 @@
 
           <div class="field">
             <label for="parent-name">Nama lengkap orang tua atau wali</label>
-            <input id="parent-name" name="parentName" type="text" autocomplete="name" maxlength="80" required>
+            <input id="parent-name" name="parentName" type="text" autocomplete="name" maxlength="80">
           </div>
 
           <div class="field">
@@ -107,17 +107,12 @@
 
           <div class="field">
             <label for="guardian-address">Alamat lengkap orang tua atau wali</label>
-            <textarea id="guardian-address" name="guardianAddress" maxlength="300" rows="3" required></textarea>
+            <textarea id="guardian-address" name="guardianAddress" maxlength="300" rows="3"></textarea>
           </div>
 
           <div class="field">
             <label for="parent-whatsapp">WhatsApp orang tua atau wali</label>
-            <input id="parent-whatsapp" name="parentWhatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0858-0059-8765" required>
-          </div>
-
-          <div class="field">
-            <label for="guardian-email">Email orang tua atau wali</label>
-            <input id="guardian-email" name="guardianEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="wali@contoh.com" maxlength="120" required>
+            <input id="parent-whatsapp" name="parentWhatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0858-0059-8765">
           </div>
         </div>
 
@@ -145,7 +140,7 @@
           </div>
 
           <div class="field" id="receipt-field">
-            <label for="receipt-file">Unggah bukti transfer (JPG, PNG, WEBP, atau PDF, maks. 3 MB)</label>
+            <label for="receipt-file">Unggah bukti transfer bank (JPG, PNG, WEBP, atau PDF, maks. 3 MB)</label>
             <input id="receipt-file" name="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
             <p class="hint" id="upload-status" role="status" aria-live="polite"></p>
           </div>
