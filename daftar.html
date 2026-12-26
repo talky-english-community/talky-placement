@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0E2145">
-  <meta name="description" content="Talky English Course registration form">
-  <title>Register | Talky English Course</title>
+  <meta name="description" content="Formulir pendaftaran Talky English Course">
+  <title>Daftar | Talky English Course</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
@@ -13,7 +13,7 @@
 </head>
 <body>
   <!-- Launch / loading screen: official splash image, unchanged -->
-  <section id="screen-splash" class="screen splash" aria-label="Loading">
+  <section id="screen-splash" class="screen splash" aria-label="Memuat">
     <img src="splash.png" alt="Talky English Community" class="splash-image">
   </section>
 
@@ -21,83 +21,83 @@
   <section id="screen-form" class="screen hidden" aria-labelledby="form-title">
     <div class="card form-card">
       <img src="icon.png" alt="Talky English Course" class="logo">
-      <h1 id="form-title">Register for Talky English Course</h1>
-      <p class="intro">Fill in the form, choose a program and a payment option, and send it. Our team will check your payment and contact you on WhatsApp.</p>
+      <h1 id="form-title">Daftar Talky English Course</h1>
+      <p class="intro">Isi formulir, pilih program dan opsi pembayaran, lalu kirim. Tim kami akan memeriksa pembayaran kamu dan menghubungi kamu lewat WhatsApp.</p>
 
       <form id="enroll-form" novalidate>
-        <h2 class="form-section-title">Student details</h2>
+        <h2 class="form-section-title">Data siswa</h2>
 
         <div class="field">
-          <label for="child-name">Student full name</label>
+          <label for="child-name">Nama lengkap siswa</label>
           <input id="child-name" name="childName" type="text" autocomplete="name" maxlength="80" required>
         </div>
 
         <div class="field">
           <label for="email">Email</label>
-          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" maxlength="120" required>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="kamu@contoh.com" maxlength="120" required>
         </div>
 
         <div class="field">
-          <label for="place-of-birth">Place of birth</label>
+          <label for="place-of-birth">Tempat lahir</label>
           <input id="place-of-birth" name="placeOfBirth" type="text" maxlength="80" placeholder="Pekanbaru" required>
         </div>
 
         <div class="field">
-          <label for="child-dob">Date of birth</label>
+          <label for="child-dob">Tanggal lahir</label>
           <input id="child-dob" name="childDob" type="date" required>
-          <p class="hint" id="age-hint">Age is calculated automatically.</p>
+          <p class="hint" id="age-hint">Usia dihitung otomatis.</p>
         </div>
 
         <div class="field">
-          <label for="child-whatsapp">Student WhatsApp</label>
+          <label for="child-whatsapp">WhatsApp siswa</label>
           <input id="child-whatsapp" name="childWhatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0812-3456-7890" required>
         </div>
 
         <div class="field">
-          <label for="child-address">Full address</label>
+          <label for="child-address">Alamat lengkap</label>
           <textarea id="child-address" name="address" maxlength="300" rows="3" autocomplete="street-address" required></textarea>
         </div>
 
         <div class="field">
-          <label for="institution">School or institution</label>
-          <input id="institution" name="institution" type="text" maxlength="120" placeholder="School, campus or company" required>
+          <label for="institution">Sekolah atau instansi</label>
+          <input id="institution" name="institution" type="text" maxlength="120" placeholder="Sekolah, kampus, atau kantor" required>
         </div>
 
         <div class="field">
-          <label for="class-profession">Class, major or profession</label>
-          <input id="class-profession" name="classProfession" type="text" maxlength="80" placeholder="Grade 5, SMA IPA, student, employee" required>
+          <label for="class-profession">Kelas, jurusan, atau profesi</label>
+          <input id="class-profession" name="classProfession" type="text" maxlength="80" placeholder="Kelas 5, SMA IPA, mahasiswa, karyawan" required>
         </div>
 
-        <h2 class="form-section-title">Choose a program</h2>
+        <h2 class="form-section-title">Pilih program</h2>
         <div id="program-list" class="choice-grid" role="radiogroup" aria-label="Program">
-          <p class="board-note">Loading programs...</p>
+          <p class="board-note">Memuat program...</p>
         </div>
-        <p class="hint">Levels: Talky Start, Talky Speak, Talky Boost. The placement test decides the right level. Our team assigns the class and schedule after registration.</p>
+        <p class="hint">Level: Talky Start, Talky Speak, Talky Boost. Tes penempatan menentukan level yang tepat. Tim kami menentukan kelas dan jadwal setelah pendaftaran.</p>
 
         <div class="field hidden" id="holiday-period-field">
-          <label id="holiday-period-label">Talky Holiday period</label>
+          <label id="holiday-period-label">Periode Talky Holiday</label>
           <div id="holiday-period-list" class="choice-grid" role="radiogroup" aria-labelledby="holiday-period-label"></div>
         </div>
 
         <div class="field">
-          <label id="under18-label">Is the participant under 18 years old?</label>
+          <label id="under18-label">Apakah peserta di bawah 18 tahun?</label>
           <div id="under18-list" class="choice-grid choice-grid-small" role="radiogroup" aria-labelledby="under18-label">
-            <label class="choice-card"><input class="choice-input" type="radio" name="under18" value="Ya"><span class="choice-body"><strong class="choice-title">Yes</strong></span></label>
-            <label class="choice-card"><input class="choice-input" type="radio" name="under18" value="Tidak"><span class="choice-body"><strong class="choice-title">No</strong></span></label>
+            <label class="choice-card"><input class="choice-input" type="radio" name="under18" value="Ya"><span class="choice-body"><strong class="choice-title">Ya</strong></span></label>
+            <label class="choice-card"><input class="choice-input" type="radio" name="under18" value="Tidak"><span class="choice-body"><strong class="choice-title">Tidak</strong></span></label>
           </div>
         </div>
 
         <!-- Guardian block: shown only when the student is under 18 -->
         <div id="guardian-section" class="hidden">
-          <h2 class="form-section-title">Parent or guardian</h2>
+          <h2 class="form-section-title">Orang tua atau wali</h2>
 
           <div class="field">
-            <label for="parent-name">Parent or guardian full name</label>
+            <label for="parent-name">Nama lengkap orang tua atau wali</label>
             <input id="parent-name" name="parentName" type="text" autocomplete="name" maxlength="80" required>
           </div>
 
           <div class="field">
-            <label id="relationship-label">Relationship</label>
+            <label id="relationship-label">Hubungan</label>
             <div id="relationship-list" class="choice-grid choice-grid-small" role="radiogroup" aria-labelledby="relationship-label">
               <label class="choice-card selected"><input class="choice-input" type="radio" name="relationship" value="Ibu" checked><span class="choice-body"><strong class="choice-title">Ibu</strong></span></label>
               <label class="choice-card"><input class="choice-input" type="radio" name="relationship" value="Ayah"><span class="choice-body"><strong class="choice-title">Ayah</strong></span></label>
@@ -106,28 +106,33 @@
           </div>
 
           <div class="field">
-            <label for="guardian-address">Parent or guardian full address</label>
+            <label for="guardian-address">Alamat lengkap orang tua atau wali</label>
             <textarea id="guardian-address" name="guardianAddress" maxlength="300" rows="3" required></textarea>
           </div>
 
           <div class="field">
-            <label for="parent-whatsapp">Parent or guardian WhatsApp</label>
+            <label for="parent-whatsapp">WhatsApp orang tua atau wali</label>
             <input id="parent-whatsapp" name="parentWhatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0858-0059-8765" required>
+          </div>
+
+          <div class="field">
+            <label for="guardian-email">Email orang tua atau wali</label>
+            <input id="guardian-email" name="guardianEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="wali@contoh.com" maxlength="120" required>
           </div>
         </div>
 
         <!-- Payment: shown after a program is chosen -->
         <div id="payment-section" class="hidden">
-          <h2 class="form-section-title">Payment</h2>
+          <h2 class="form-section-title">Pembayaran</h2>
           <div id="payment-program" class="info-box"></div>
 
           <div class="field">
-            <label id="plan-label">Payment option</label>
+            <label id="plan-label">Opsi pembayaran</label>
             <div id="plan-list" class="choice-grid" role="radiogroup" aria-labelledby="plan-label"></div>
           </div>
 
           <div class="field">
-            <label id="method-label">Payment method</label>
+            <label id="method-label">Metode pembayaran</label>
             <div id="method-list" class="choice-grid" role="radiogroup" aria-labelledby="method-label"></div>
           </div>
 
@@ -135,26 +140,26 @@
           <div id="pay-summary" class="info-box pay-summary" role="status" aria-live="polite"></div>
 
           <div class="info-box bank-box" id="bank-box">
-            <strong id="bank-title">Transfer to</strong>
-            <span id="bank-label">Loading bank account...</span>
+            <strong id="bank-title">Transfer ke</strong>
+            <span id="bank-label">Memuat rekening bank...</span>
           </div>
 
           <div class="field" id="receipt-field">
-            <label for="receipt-file">Upload transfer proof (JPG, PNG, WEBP or PDF, max 3 MB)</label>
+            <label for="receipt-file">Unggah bukti transfer (JPG, PNG, WEBP, atau PDF, maks. 3 MB)</label>
             <input id="receipt-file" name="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
             <p class="hint" id="upload-status" role="status" aria-live="polite"></p>
           </div>
         </div>
 
-        <h2 class="form-section-title">How did you hear about Talky?</h2>
+        <h2 class="form-section-title">Sumber informasi</h2>
 
         <div class="field">
-          <label for="referral-source">How did you hear about Talky?</label>
-          <input id="referral-source" name="referralSource" type="text" maxlength="80" placeholder="Instagram, TikTok, friend, school" required>
+          <label for="referral-source">Dari mana kamu tahu tentang Talky?</label>
+          <input id="referral-source" name="referralSource" type="text" maxlength="80" placeholder="Instagram, TikTok, teman, sekolah" required>
         </div>
 
         <div class="field">
-          <label for="referrer-name">Name of the person who recommended Talky (optional)</label>
+          <label for="referrer-name">Nama orang yang merekomendasikan Talky (opsional)</label>
           <input id="referrer-name" name="referrerName" type="text" maxlength="80">
         </div>
 
@@ -164,17 +169,17 @@
         </label>
 
         <p id="form-error" class="error" role="alert" aria-live="polite"></p>
-        <button id="submit-button" type="submit" class="button primary">Send registration</button>
+        <button id="submit-button" type="submit" class="button primary">Kirim pendaftaran</button>
       </form>
 
       <div class="contact-box">
-        <p class="contact-title">Talky English Course</p>
+        <p class="contact-title">Kontak</p>
         <p id="contact-address">Jl. Seberut No. 1, Simpang Empat, Pekanbaru Kota, Riau 28116</p>
         <p><a class="text-link" id="contact-wa" href="https://wa.me/6285800598765">WhatsApp 0858-0059-8765</a> &middot; <a class="text-link" id="contact-ig" href="https://instagram.com/talkyspeakpro">@talkyspeakpro</a></p>
         <p><a class="text-link" href="terms.html">Syarat dan Ketentuan</a></p>
       </div>
 
-      <p class="meta-note"><a class="text-link" href="index.html">Already registered? Take the placement test</a></p>
+      <p class="meta-note"><a class="text-link" href="index.html">Sudah terdaftar? Ikuti tes penempatan</a></p>
     </div>
   </section>
 
@@ -182,20 +187,20 @@
   <section id="screen-done" class="screen hidden" aria-labelledby="done-title">
     <div class="card form-card">
       <img src="icon.png" alt="Talky English Course" class="logo small">
-      <h1 id="done-title">Registration received</h1>
-      <p class="recorded" id="done-message">Our team will check your payment and contact you on WhatsApp.</p>
+      <h1 id="done-title">Pendaftaran diterima</h1>
+      <p class="recorded" id="done-message">Tim kami akan memeriksa pembayaran kamu dan menghubungi kamu lewat WhatsApp.</p>
       <dl class="result-list">
-        <div><dt>Student</dt><dd id="done-name">-</dd></div>
-        <div><dt>Member ID</dt><dd id="done-member">-</dd></div>
-        <div><dt>Enrollment ID</dt><dd id="done-enrollment">-</dd></div>
+        <div><dt>Siswa</dt><dd id="done-name">-</dd></div>
+        <div><dt>ID Member</dt><dd id="done-member">-</dd></div>
+        <div><dt>ID Pendaftaran</dt><dd id="done-enrollment">-</dd></div>
         <div><dt>Program</dt><dd id="done-program">-</dd></div>
-        <div><dt>Payment</dt><dd id="done-method">-</dd></div>
-        <div><dt>Pay now</dt><dd id="done-paynow">-</dd></div>
-        <div><dt>Remaining</dt><dd id="done-remaining">-</dd></div>
-        <div><dt>Payment status</dt><dd id="done-payment">-</dd></div>
+        <div><dt>Rencana pembayaran</dt><dd id="done-method">-</dd></div>
+        <div><dt>Bayar sekarang</dt><dd id="done-paynow">-</dd></div>
+        <div><dt>Sisa</dt><dd id="done-remaining">-</dd></div>
+        <div><dt>Status pembayaran</dt><dd id="done-payment">-</dd></div>
       </dl>
-      <p class="meta-note"><a class="text-link" href="index.html">Take the placement test</a></p>
-      <p class="meta-note"><a class="text-link" href="daftar.html" id="register-another">Register another student</a></p>
+      <p class="meta-note"><a class="text-link" href="index.html">Ikuti tes penempatan</a></p>
+      <p class="meta-note"><a class="text-link" href="daftar.html" id="register-another">Daftarkan siswa lain</a></p>
     </div>
   </section>
 

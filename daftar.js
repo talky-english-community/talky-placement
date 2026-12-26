@@ -33,14 +33,21 @@
     return 'WEB-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   }
 
+  // Gateway keeps the English message for the APK and adds messageId in Indonesian.
+  function errorText(err, fallback) {
+    if (err && err.messageId) return err.messageId;
+    if (err && err.message) return err.message;
+    return fallback || 'Permintaan gagal. Coba lagi.';
+  }
+
   function normalizeError(err) {
-    if (err && err.status && err.message) return err;
-    return { status: 'NETWORK', message: 'Connection failed. Check your internet and try again.' };
+    if (err && err.status && (err.message || err.messageId)) return err;
+    return { status: 'NETWORK', message: 'Koneksi gagal. Periksa internet kamu dan coba lagi.' };
   }
 
   function api(action, payload) {
     if (GATEWAY_URL.indexOf('REPLACE_WITH') !== -1) {
-      return Promise.reject({ status: 'NOT_CONFIGURED', message: 'Registration server is not configured yet.' });
+      return Promise.reject({ status: 'NOT_CONFIGURED', message: 'Server pendaftaran belum diatur.' });
     }
     var body = Object.assign({ action: action }, payload || {});
     // text/plain keeps this a simple request, so the browser sends no CORS preflight.
@@ -51,16 +58,16 @@
       redirect: 'follow'
     }).then(function (response) {
       if (!response.ok) {
-        return Promise.reject({ status: 'HTTP_' + response.status, message: 'Server error (' + response.status + '). Try again.' });
+        return Promise.reject({ status: 'HTTP_' + response.status, message: 'Terjadi kesalahan server (' + response.status + '). Coba lagi.' });
       }
       return response.text();
     }).then(function (text) {
       var data;
       try { data = JSON.parse(text); } catch (e) {
-        return Promise.reject({ status: 'BAD_RESPONSE', message: 'Unexpected server response. Try again.' });
+        return Promise.reject({ status: 'BAD_RESPONSE', message: 'Respons server tidak dikenali. Coba lagi.' });
       }
       if (!data || data.ok !== true) {
-        return Promise.reject(data || { status: 'FAILED', message: 'The request failed. Try again.' });
+        return Promise.reject(data || { status: 'FAILED', message: 'Permintaan gagal. Coba lagi.' });
       }
       return data;
     }).catch(function (err) {
@@ -127,28 +134,42 @@
   }
 
   function planLabel(plan) {
-    return plan === PLAN_DP ? 'DP (2 payments)' : 'Full Payment';
+    return plan === PLAN_DP ? 'DP (2 kali pembayaran)' : 'Lunas';
   }
 
   function methodLabel(method) {
-    if (method === METHOD_CASH) return 'Cash';
+    if (method === METHOD_CASH) return 'Tunai';
     if (method === METHOD_TRANSFER) return 'Transfer';
-    return 'Installment';
+    return 'Cicilan';
+  }
+
+  function statusLabel(status) {
+    if (status === 'PENDING_VERIFICATION') return 'Menunggu verifikasi';
+    return status || 'Menunggu verifikasi';
+  }
+
+  // Indonesian gateway fields (descriptionId, ...) win; English fields are the fallback.
+  function programText(program, field) {
+    var idField = field + 'Id';
+    if (program[idField]) return program[idField];
+    return program[field] || '';
   }
 
   /* ------------------------------ Program list ------------------------------ */
 
   function programCardHtml(program) {
     var html = '<strong class="choice-title">' + escapeHtml(program.name) + '</strong>';
-    if (program.description) {
-      html += '<span class="choice-summary">' + escapeHtml(program.description) + '</span>';
+    var description = programText(program, 'description');
+    if (description) {
+      html += '<span class="choice-summary">' + escapeHtml(description) + '</span>';
     }
-    if (program.durationLabel) {
-      html += '<span class="choice-meta">' + escapeHtml(program.durationLabel) + '</span>';
+    var duration = programText(program, 'durationLabel');
+    if (duration) {
+      html += '<span class="choice-meta">' + escapeHtml(duration) + '</span>';
     }
     html += '<span class="choice-price">' + escapeHtml(program.priceLabel) + (program.holiday ? '' : ' / semester') + '</span>';
     if (program.holiday) {
-      html += '<span class="choice-note">Full payment only. Installment is not available.</span>';
+      html += '<span class="choice-note">Hanya pembayaran lunas. Cicilan tidak tersedia.</span>';
     } else if (program.guarantee && state.form.guaranteeText) {
       html += '<span class="choice-guarantee">' + escapeHtml(state.form.guaranteeText) + '</span>';
     }
@@ -160,7 +181,7 @@
     wrap.innerHTML = '';
     var programs = (state.form && state.form.programs) || [];
     if (!programs.length) {
-      wrap.innerHTML = '<p class="board-note">No program is open right now. Contact us on WhatsApp.</p>';
+      wrap.innerHTML = '<p class="board-note">Belum ada program yang dibuka. Hubungi kami lewat WhatsApp.</p>';
       return;
     }
     programs.forEach(function (program) {
@@ -204,7 +225,7 @@
     wrap.innerHTML = '';
     var periods = program.holidayPeriods || [];
     if (!periods.length) {
-      wrap.innerHTML = '<p class="board-note">No Talky Holiday period is open. Contact us on WhatsApp.</p>';
+      wrap.innerHTML = '<p class="board-note">Belum ada periode Talky Holiday yang dibuka. Hubungi kami lewat WhatsApp.</p>';
       return;
     }
     periods.forEach(function (period) {
@@ -239,15 +260,15 @@
 
     var plans = [{
       value: PLAN_FULL,
-      title: 'Full Payment',
-      note: program.holiday ? 'Pay ' + program.priceLabel + ' in one payment.' : 'Pay the full program fee once.'
+      title: 'Lunas',
+      note: program.holiday ? 'Bayar ' + program.priceLabel + ' sekali bayar.' : 'Bayar seluruh biaya program sekali.'
     }];
     if (!program.holiday) {
       plans.push({
         value: PLAN_DP,
-        title: 'DP (2 payments)',
-        note: 'Pay ' + program.dpLabel + ' (' + state.form.dpPercent + '%) now by bank transfer, and the remaining ' +
-          formatIdr(program.price - program.dp) + ' in the second payment.'
+        title: 'DP (2 kali pembayaran)',
+        note: 'Bayar ' + program.dpLabel + ' (' + state.form.dpPercent + '%) sekarang lewat transfer bank, dan sisa ' +
+          formatIdr(program.price - program.dp) + ' pada pembayaran kedua.'
       });
     }
     var planWrap = $('plan-list');
@@ -266,13 +287,13 @@
     var methods;
     if (program.holiday) {
       methods = [
-        { value: METHOD_CASH, title: 'Cash', note: 'Pay ' + program.priceLabel + ' in cash at the Talky office. No payment proof needed.' },
-        { value: METHOD_TRANSFER, title: 'Transfer', note: 'Bank transfer to BSI. Upload the transfer proof.' }
+        { value: METHOD_CASH, title: 'Tunai', note: 'Bayar ' + program.priceLabel + ' tunai di kantor Talky. Tidak perlu bukti pembayaran.' },
+        { value: METHOD_TRANSFER, title: 'Transfer', note: 'Transfer bank ke BSI. Unggah bukti transfer.' }
       ];
     } else {
       methods = [
-        { value: METHOD_CASH, title: 'Cash', note: 'Pay in cash at the Talky office. No payment proof needed.' },
-        { value: METHOD_INSTALLMENT, title: 'Installment', note: 'Bank transfer to BSI. Required for DP.' }
+        { value: METHOD_CASH, title: 'Tunai', note: 'Bayar tunai di kantor Talky. Tidak perlu bukti pembayaran.' },
+        { value: METHOD_INSTALLMENT, title: 'Cicilan', note: 'Transfer bank ke BSI. Wajib untuk DP.' }
       ];
     }
     var methodWrap = $('method-list');
@@ -301,15 +322,16 @@
     var blocked = !program.holiday && state.plan === PLAN_DP && isCash;
     var payNow = program.holiday ? program.price : (state.plan === PLAN_DP ? program.dp : program.price);
     var remaining = program.price - payNow;
-    var summaryLabel = state.plan === PLAN_DP ? 'DP ' + state.form.dpPercent + '%' : 'Full Payment';
-    $('pay-summary').innerHTML = 'Pay now: <strong>' + escapeHtml(formatIdr(payNow)) + '</strong> (' +
-      escapeHtml(summaryLabel) + '), remaining ' + escapeHtml(formatIdr(remaining));
+    var summaryLabel = state.plan === PLAN_DP ? 'DP ' + state.form.dpPercent + '%' : 'Lunas';
+    $('pay-summary').innerHTML = 'Bayar sekarang: <strong>' + escapeHtml(formatIdr(payNow)) + '</strong> (' +
+      escapeHtml(summaryLabel) + '), sisa ' + escapeHtml(formatIdr(remaining));
 
     var message = '';
     if (blocked) {
-      message = 'DP is only available by bank transfer (Installment). Choose Installment, or change the payment option to Full Payment to pay in cash.';
+      message = 'DP hanya tersedia lewat transfer bank (Cicilan). Pilih Cicilan, atau ganti opsi pembayaran ke Lunas untuk membayar tunai.';
     } else if (program.holiday) {
-      message = 'Holiday Day Camp: full payment ' + program.priceLabel + ' only. DP and Installment are not available.';
+      var holidayNote = programText(program, 'feeNote') || ('Holiday Day Camp: hanya pembayaran lunas ' + program.priceLabel + '. DP dan Cicilan tidak tersedia.');
+      message = holidayNote;
     }
     var messageBox = $('payment-message');
     messageBox.textContent = message;
@@ -319,7 +341,7 @@
     var needsTransfer = !blocked && !isCash;
     $('bank-box').classList.toggle('hidden', !needsTransfer);
     $('receipt-field').classList.toggle('hidden', !needsTransfer);
-    $('bank-title').textContent = state.plan === PLAN_DP ? 'Transfer DP to' : 'Transfer to';
+    $('bank-title').textContent = state.plan === PLAN_DP ? 'Transfer DP ke' : 'Transfer ke';
   }
 
   /* -------------------------------- Upload --------------------------------- */
@@ -328,7 +350,7 @@
     var value = $('child-dob').value;
     var hint = $('age-hint');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      hint.textContent = 'Age is calculated automatically.';
+      hint.textContent = 'Usia dihitung otomatis.';
       return;
     }
     var parts = value.split('-').map(Number);
@@ -336,7 +358,7 @@
     var now = new Date();
     var age = now.getUTCFullYear() - dob.getUTCFullYear();
     if (now.getUTCMonth() < dob.getUTCMonth() || (now.getUTCMonth() === dob.getUTCMonth() && now.getUTCDate() < dob.getUTCDate())) age -= 1;
-    hint.textContent = age >= 0 ? ('Age: ' + age + ' years') : 'Check the date of birth.';
+    hint.textContent = age >= 0 ? ('Usia: ' + age + ' tahun') : 'Periksa tanggal lahir.';
   }
 
   function setUploadStatus(text, isError) {
@@ -353,24 +375,24 @@
     showError('');
     if (form.receiptMimeTypes && form.receiptMimeTypes.indexOf(String(file.type).toLowerCase()) === -1) {
       state.receiptLink = '';
-      setUploadStatus('File type is not supported. Use JPG, PNG, WEBP or PDF.', true);
+      setUploadStatus('Jenis file tidak didukung. Gunakan JPG, PNG, WEBP, atau PDF.', true);
       $('receipt-file').value = '';
       return;
     }
     if (form.maxReceiptBytes && file.size > form.maxReceiptBytes) {
       state.receiptLink = '';
-      setUploadStatus('File is too large. Maximum 3 MB.', true);
+      setUploadStatus('Ukuran file terlalu besar. Maksimal 3 MB.', true);
       $('receipt-file').value = '';
       return;
     }
     state.uploading = true;
     $('submit-button').disabled = true;
-    setUploadStatus('Uploading...', false);
+    setUploadStatus('Mengunggah...', false);
     var reader = new FileReader();
     reader.onerror = function () {
       state.uploading = false;
       $('submit-button').disabled = false;
-      setUploadStatus('Could not read the file. Try again.', true);
+      setUploadStatus('File tidak dapat dibaca. Coba lagi.', true);
     };
     reader.onload = function () {
       var dataUrl = String(reader.result || '');
@@ -384,12 +406,12 @@
         state.receiptLink = data.link;
         state.receiptName = data.fileName || file.name;
         $('submit-button').disabled = state.submitting;
-        setUploadStatus('Uploaded: ' + (file.name || 'payment proof'), false);
+        setUploadStatus('Terunggah: ' + (file.name || 'bukti pembayaran'), false);
       }).catch(function (err) {
         state.uploading = false;
         state.receiptLink = '';
         $('submit-button').disabled = state.submitting;
-        setUploadStatus((err && err.message) || 'Upload failed. Try again.', true);
+        setUploadStatus(errorText(err, 'Unggah gagal. Coba lagi.'), true);
         $('receipt-file').value = '';
       });
     };
@@ -408,35 +430,38 @@
     var childDob = $('child-dob').value;
     var parentName = $('parent-name').value.trim();
     var whatsapp = $('parent-whatsapp').value.trim();
+    var guardianEmail = $('guardian-email').value.trim().toLowerCase();
     var email = $('email').value.trim().toLowerCase();
-    if (childName.length < 2) return 'Enter the student full name.';
-    if (!EMAIL_RE.test(email)) return 'Enter a valid email address.';
-    if ($('place-of-birth').value.trim().length < 2) return 'Enter the place of birth.';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(childDob)) return 'Enter the date of birth.';
-    if ($('child-whatsapp').value.replace(/[^0-9]/g, '').length < 9) return 'Enter a valid student WhatsApp number.';
-    if ($('child-address').value.trim().length < 5) return 'Enter the full address.';
-    if ($('institution').value.trim().length < 2) return 'Enter the school or institution.';
-    if ($('class-profession').value.trim().length < 2) return 'Enter the class, major or profession.';
-    if (!state.programId) return 'Choose a program.';
+    if (childName.length < 2) return 'Masukkan nama lengkap siswa.';
+    if (!EMAIL_RE.test(email)) return 'Masukkan alamat email yang valid.';
+    if ($('place-of-birth').value.trim().length < 2) return 'Masukkan tempat lahir.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(childDob)) return 'Masukkan tanggal lahir.';
+    if ($('child-whatsapp').value.replace(/[^0-9]/g, '').length < 9) return 'Masukkan nomor WhatsApp siswa yang valid.';
+    if ($('child-address').value.trim().length < 5) return 'Masukkan alamat lengkap.';
+    if ($('institution').value.trim().length < 2) return 'Masukkan sekolah atau instansi.';
+    if ($('class-profession').value.trim().length < 2) return 'Masukkan kelas, jurusan, atau profesi.';
+    if (!state.programId) return 'Pilih program.';
     var program = findProgram(state.programId);
-    if (!program) return 'Choose a program.';
-    if (program.holiday && !state.holidayPeriod) return 'Choose the Talky Holiday period.';
-    if (!state.under18) return 'Answer whether the participant is under 18.';
+    if (!program) return 'Pilih program.';
+    if (program.holiday && !state.holidayPeriod) return 'Pilih periode Talky Holiday.';
+    if (!state.under18) return 'Jawab apakah peserta di bawah 18 tahun.';
     if (state.under18 === 'Ya') {
-      if (parentName.length < 2) return 'Enter the parent or guardian full name.';
-      if ($('guardian-address').value.trim().length < 5) return 'Enter the parent or guardian full address.';
-      if (whatsapp.replace(/[^0-9]/g, '').length < 9) return 'Enter a valid parent or guardian WhatsApp number.';
+      if (parentName.length < 2) return 'Masukkan nama lengkap orang tua atau wali.';
+      if ($('guardian-address').value.trim().length < 5) return 'Masukkan alamat lengkap orang tua atau wali.';
+      if (whatsapp.replace(/[^0-9]/g, '').length < 9) return 'Masukkan nomor WhatsApp orang tua atau wali yang valid.';
+      if (!guardianEmail) return 'Masukkan email orang tua atau wali.';
+      if (!EMAIL_RE.test(guardianEmail)) return 'Masukkan alamat email orang tua atau wali yang valid.';
     }
     if (!program.holiday && state.plan === PLAN_DP && state.method === METHOD_CASH) {
-      return 'DP is only available by bank transfer (Installment).';
+      return 'DP hanya tersedia lewat transfer bank (Cicilan).';
     }
     if (program.holiday && (state.plan !== PLAN_FULL || state.method === METHOD_INSTALLMENT)) {
-      return 'Holiday Day Camp is full payment only (Cash or Transfer).';
+      return 'Holiday Day Camp hanya pembayaran lunas (Tunai atau Transfer).';
     }
-    if (state.uploading) return 'Wait until the upload finishes.';
-    if (state.method !== METHOD_CASH && !state.receiptLink) return 'Upload the payment proof.';
-    if ($('referral-source').value.trim().length < 2) return 'Tell us how you heard about Talky.';
-    if (!$('agreement').checked) return 'Please read and agree to the Terms and Conditions.';
+    if (state.uploading) return 'Tunggu sampai unggahan selesai.';
+    if (state.method !== METHOD_CASH && !state.receiptLink) return 'Unggah bukti pembayaran.';
+    if ($('referral-source').value.trim().length < 2) return 'Ceritakan dari mana kamu tahu tentang Talky.';
+    if (!$('agreement').checked) return 'Baca dan setujui Syarat dan Ketentuan.';
     return '';
   }
 
@@ -445,11 +470,11 @@
     var problem = validateClient();
     if (problem) { showError(problem); return; }
     var program = findProgram(state.programId);
-    if (!program) { showError('Choose a program.'); return; }
+    if (!program) { showError('Pilih program.'); return; }
     state.submitting = true;
     var button = $('submit-button');
     button.disabled = true;
-    button.textContent = 'Sending...';
+    button.textContent = 'Mengirim...';
 
     var under18Guardian = state.under18 === 'Ya';
     api('enrollment.submit', {
@@ -467,6 +492,7 @@
       relationship: under18Guardian ? state.relationship : '',
       guardianAddress: under18Guardian ? $('guardian-address').value.trim() : '',
       parentWhatsapp: under18Guardian ? $('parent-whatsapp').value.trim() : '',
+      guardianEmail: under18Guardian ? $('guardian-email').value.trim().toLowerCase() : '',
       referralSource: $('referral-source').value.trim(),
       referrerName: $('referrer-name').value.trim(),
       holidayPeriod: program.holiday ? state.holidayPeriod : '',
@@ -479,13 +505,13 @@
     }).then(function (data) {
       state.submitting = false;
       button.disabled = false;
-      button.textContent = 'Send registration';
+      button.textContent = 'Kirim pendaftaran';
       showDone(data, program);
     }).catch(function (err) {
       state.submitting = false;
       button.disabled = false;
-      button.textContent = 'Send registration';
-      showError((err && err.message) || 'Could not send the form. Try again.');
+      button.textContent = 'Kirim pendaftaran';
+      showError(errorText(err, 'Formulir gagal dikirim. Coba lagi.'));
     });
   }
 
@@ -497,8 +523,8 @@
     $('done-method').textContent = planLabel(state.plan) + ' · ' + methodLabel(state.method);
     $('done-paynow').textContent = (data.payment && data.payment.amountLabel) || data.payNow || '-';
     $('done-remaining').textContent = data.remaining || '-';
-    $('done-payment').textContent = (data.payment && data.payment.verificationStatus) || 'PENDING_VERIFICATION';
-    $('done-message').textContent = data.next || 'Our team will check your payment and contact you on WhatsApp.';
+    $('done-payment').textContent = statusLabel(data.payment && data.payment.verificationStatus);
+    $('done-message').textContent = data.nextId || data.next || 'Tim kami akan memeriksa pembayaran kamu dan menghubungi kamu lewat WhatsApp.';
     showScreen('done');
   }
 
@@ -544,14 +570,14 @@
       if (form.bank && form.bank.label) {
         $('bank-label').textContent = form.bank.label;
       } else {
-        $('bank-label').textContent = 'Ask our team on WhatsApp.';
+        $('bank-label').textContent = 'Tanyakan tim kami lewat WhatsApp.';
       }
       renderPrograms();
       showScreen('form');
     }).catch(function (err) {
       showScreen('form');
-      $('program-list').innerHTML = '<p class="board-note">Could not load the programs.</p>';
-      showError((err && err.message) || 'Could not load the registration form. Reload the page.');
+      $('program-list').innerHTML = '<p class="board-note">Program gagal dimuat.</p>';
+      showError(errorText(err, 'Formulir pendaftaran gagal dimuat. Muat ulang halaman.'));
     });
   }
 
