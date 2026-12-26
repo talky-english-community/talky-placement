@@ -138,9 +138,9 @@
   }
 
   function methodLabel(method) {
-    if (method === METHOD_CASH) return 'Tunai';
-    if (method === METHOD_TRANSFER) return 'Transfer';
-    return 'Cicilan';
+    if (method === METHOD_CASH) return 'Cash/Tunai';
+    if (method === METHOD_TRANSFER) return 'Transfer Bank';
+    return 'Transfer Bank';
   }
 
   function statusLabel(status) {
@@ -169,7 +169,7 @@
     }
     html += '<span class="choice-price">' + escapeHtml(program.priceLabel) + (program.holiday ? '' : ' / semester') + '</span>';
     if (program.holiday) {
-      html += '<span class="choice-note">Hanya pembayaran lunas. Cicilan tidak tersedia.</span>';
+      html += '<span class="choice-note">Hanya pembayaran lunas. DP tidak tersedia.</span>';
     } else if (program.guarantee && state.form.guaranteeText) {
       html += '<span class="choice-guarantee">' + escapeHtml(state.form.guaranteeText) + '</span>';
     }
@@ -267,7 +267,7 @@
       plans.push({
         value: PLAN_DP,
         title: 'DP (2 kali pembayaran)',
-        note: 'Bayar ' + program.dpLabel + ' (' + state.form.dpPercent + '%) sekarang lewat transfer bank, dan sisa ' +
+        note: 'Bayar ' + program.dpLabel + ' (' + state.form.dpPercent + '%) sekarang lewat Transfer Bank, dan sisa ' +
           formatIdr(program.price - program.dp) + ' pada pembayaran kedua.'
       });
     }
@@ -287,13 +287,13 @@
     var methods;
     if (program.holiday) {
       methods = [
-        { value: METHOD_CASH, title: 'Tunai', note: 'Bayar ' + program.priceLabel + ' tunai di kantor Talky. Tidak perlu bukti pembayaran.' },
-        { value: METHOD_TRANSFER, title: 'Transfer', note: 'Transfer bank ke BSI. Unggah bukti transfer.' }
+        { value: METHOD_CASH, title: 'Cash/Tunai', note: 'Bayar ' + program.priceLabel + ' tunai di kantor Talky. Tidak perlu bukti pembayaran.' },
+        { value: METHOD_TRANSFER, title: 'Transfer Bank', note: 'Transfer bank ke BSI. Unggah bukti transfer.' }
       ];
     } else {
       methods = [
-        { value: METHOD_CASH, title: 'Tunai', note: 'Bayar tunai di kantor Talky. Tidak perlu bukti pembayaran.' },
-        { value: METHOD_INSTALLMENT, title: 'Cicilan', note: 'Transfer bank ke BSI. Wajib untuk DP.' }
+        { value: METHOD_CASH, title: 'Cash/Tunai', note: 'Bayar tunai di kantor Talky. Tidak perlu bukti pembayaran.' },
+        { value: METHOD_INSTALLMENT, title: 'Transfer Bank', note: 'Transfer bank ke BSI. Wajib untuk DP.' }
       ];
     }
     var methodWrap = $('method-list');
@@ -328,9 +328,9 @@
 
     var message = '';
     if (blocked) {
-      message = 'DP hanya tersedia lewat transfer bank (Cicilan). Pilih Cicilan, atau ganti opsi pembayaran ke Lunas untuk membayar tunai.';
+      message = 'DP hanya tersedia lewat Transfer Bank. Pilih Transfer Bank, atau ganti opsi pembayaran ke Lunas untuk membayar Cash/Tunai.';
     } else if (program.holiday) {
-      var holidayNote = programText(program, 'feeNote') || ('Holiday Day Camp: hanya pembayaran lunas ' + program.priceLabel + '. DP dan Cicilan tidak tersedia.');
+      var holidayNote = programText(program, 'feeNote') || ('Holiday Day Camp: hanya pembayaran lunas ' + program.priceLabel + '. DP tidak tersedia.');
       message = holidayNote;
     }
     var messageBox = $('payment-message');
@@ -453,10 +453,10 @@
       if (!EMAIL_RE.test(guardianEmail)) return 'Masukkan alamat email orang tua atau wali yang valid.';
     }
     if (!program.holiday && state.plan === PLAN_DP && state.method === METHOD_CASH) {
-      return 'DP hanya tersedia lewat transfer bank (Cicilan).';
+      return 'DP hanya tersedia lewat Transfer Bank.';
     }
     if (program.holiday && (state.plan !== PLAN_FULL || state.method === METHOD_INSTALLMENT)) {
-      return 'Holiday Day Camp hanya pembayaran lunas (Tunai atau Transfer).';
+      return 'Holiday Day Camp hanya pembayaran lunas (Cash/Tunai atau Transfer Bank).';
     }
     if (state.uploading) return 'Tunggu sampai unggahan selesai.';
     if (state.method !== METHOD_CASH && !state.receiptLink) return 'Unggah bukti pembayaran.';
