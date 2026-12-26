@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  // Staging gateway URL (Apps Script web app, ends with /exec). Same URL as app.js.
-  var GATEWAY_URL = 'https://script.google.com/macros/s/AKfycbynxpfJNasx-CUr8Ty71KUG8oOIj5jMXd6R48DqE1uvAc5HvI7lZk6PlktMhdcgrHGV9w/exec';
+  // Production gateway URL (Apps Script web app, ends with /exec). Registration goes straight to the production Google Sheet.
+  var GATEWAY_URL = 'https://script.google.com/macros/s/AKfycbw2kdij-_qJNylt0hpHYJ5VNVGq8cv4wc0MueT_oAzJ643Dtvswd5V8HTGSPARtsGO7hw/exec';
   var EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
 
   var PLAN_FULL = 'FULL';
